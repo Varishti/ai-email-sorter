@@ -1,0 +1,253 @@
+{
+  "name": "AI Email-Sorter",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e3f378ea-3331-4ae1-a4a9-4bdbbffa4b8e",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oP3hNgSWRAmG1CSp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "=From: {{ $json.From }}\nSubject: {{ $json.Subject }}\nPreview: {{ $json.snippet }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Bills",
+              "description": "Bills, invoices, receipts, payment reminders or subscription charges"
+            },
+            {
+              "category": "Important",
+              "description": "A real person who needs a reply, or an urgent account or security notice"
+            },
+            {
+              "category": "Jobs",
+              "description": "Job alerts, application updates, interviews or recruiter messages"
+            },
+            {
+              "category": "Promotions",
+              "description": "Sales, offers, newsletters or marketing"
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bc8eff74-55f5-46f5-893a-bf3f83c09a38",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        208
+      ],
+      "id": "ed8c6369-451a-4c79-9680-ad76a600a81d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bU1vj48azN0xik1k",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_5085502823418332172"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        192
+      ],
+      "id": "50417ab5-e6f3-4567-a761-9d5f755d85fa",
+      "name": "Label Promotions",
+      "webhookId": "4e2956ea-498a-4073-86c2-d9f3353e72ac",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oP3hNgSWRAmG1CSp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_7747880986238818406"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        -96
+      ],
+      "id": "c25cd40c-cd0d-4499-836c-23525f4d6557",
+      "name": "Label Bills",
+      "webhookId": "a5dc6011-6a0b-43a8-be64-0b1b837eb72d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oP3hNgSWRAmG1CSp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_4531335094481019809"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        -16
+      ],
+      "id": "77295255-c8ba-4ec6-b615-d40b01853ae4",
+      "name": "Label Important",
+      "webhookId": "561c7598-ae81-493d-bb5a-34a11c8a349d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oP3hNgSWRAmG1CSp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $json.id }}",
+        "labelIds": [
+          "Label_6439995248719847858"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        864,
+        112
+      ],
+      "id": "f2c6da71-c32c-4ca5-b9f1-e049a21e79ce",
+      "name": "Label Jobs",
+      "webhookId": "1fc4309d-64ca-4f5e-a497-5308a389af2f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oP3hNgSWRAmG1CSp",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Label Bills",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label Important",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label Promotions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1f4ada8c-7bb9-4a6b-b496-00a761c6e9ad",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b3c2fd7dba8a5203c85a973cf0a691c30d8782a0b7b872b9db5e9282966d66dc"
+  },
+  "nodeGroups": [],
+  "id": "df4UOjtWoGVS55ta",
+  "tags": []
+}
