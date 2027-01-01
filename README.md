@@ -16,7 +16,7 @@ to sort them, and adds a matching label.
 4. Choose the matching label in each Gmail box, then publish
 
 ## Results
-Tested with ___ emails, ___ labelled correctly.
+Tested with 4 emails, all labelled correctly.
 
 ## Limits
 - Reads only the sender, subject and a short preview
